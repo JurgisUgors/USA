@@ -28,6 +28,8 @@ from bs4 import BeautifulSoup
 HERE = Path(__file__).resolve().parent
 STATE_FILE = HERE / "state.json"
 REPORT_FILE = HERE / "new_items.md"
+EMAIL_FILE = HERE / "email.html"
+SUBJECT_FILE = HERE / "email_subject.txt"
 
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -233,6 +235,7 @@ def main():
     state = json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.exists() else {}
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     report, errors = [], []
+    sections, err_html, current_auctions = [], [], []
 
     for name, fn, takes_seen in SOURCES:
         first_run = name not in state
@@ -241,7 +244,10 @@ def main():
             items = fn(seen) if takes_seen else fn()
         except Exception as e:  # noqa: BLE001
             errors.append(f"- **{name}**: {e}")
+            err_html.append((name, str(e)))
             continue
+        if fn is possessor_auctions:
+            current_auctions = list(items.values())
 
         new = []
         for key, it in items.items():
@@ -269,6 +275,7 @@ def main():
             else:
                 report += [f"- [{it['title'][:200]}]({it['url']})" for it in its]
         report.append("")
+        sections.append((name, groups))
 
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                           encoding="utf-8")
@@ -282,6 +289,57 @@ def main():
         body += errors
     REPORT_FILE.write_text("\n".join(body), encoding="utf-8")
     print("\n".join(body) or "Nekā jauna.")
+    write_email(sections, err_html, current_auctions)
+
+
+def write_email(sections, errors, current_auctions):
+    e = htmllib.escape
+    n_new = sum(len(its) for _, g in sections for its in g.values())
+    date = datetime.now(timezone.utc).strftime("%d.%m.%Y")
+    if sections:
+        subject = f"Izsoļu monitors {date}: jauni ieraksti ({len(sections)} avotos)"
+    else:
+        subject = f"Izsoļu monitors {date}: šonedēļ nekā jauna"
+    if errors:
+        subject += " — ir brīdinājumi"
+
+    h = ['<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.45;color:#222">',
+         f"<h2 style='margin:0 0 12px'>Izsoļu monitors — {date}</h2>"]
+    if sections:
+        h.append("<h3>🔔 Jauni ieraksti kopš iepriekšējās pārbaudes</h3>")
+        for name, groups in sections:
+            h.append(f"<p style='margin:14px 0 4px'><b>{e(name)}</b></p><ul style='margin-top:0'>")
+            headings = {g for g in groups if g}
+            for group, its in groups.items():
+                if group:
+                    h.append(f"<li>{e(group)}<ul>")
+                    h += [f"<li><a href='{e(it['url'])}'>{e(it['title'].rsplit(' — ', 1)[-1])}</a></li>"
+                          for it in its]
+                    h.append("</ul></li>")
+                else:
+                    h += [f"<li><a href='{e(it['url'])}'>{e(it['title'][:300])}</a></li>"
+                          for it in its if it["title"][:220] not in headings]
+            h.append("</ul>")
+    else:
+        h.append("<p>Šonedēļ jaunu izsoļu, pārdošanas vai nomas sludinājumu nav.</p>")
+
+    if current_auctions:
+        h.append("<h3>Possessor aktuālās izsoles</h3><ul>")
+        for it in current_auctions:
+            t = it["title"].replace("Uzzināt vairāk", "").strip()
+            h.append(f"<li><a href='{e(it['url'])}'>{e(t)}</a></li>")
+        h.append("</ul>")
+
+    if errors:
+        h.append("<h3>⚠️ Brīdinājumi</h3><ul>")
+        h += [f"<li><b>{e(n)}</b>: {e(m)}</li>" for n, m in errors]
+        h.append("</ul>")
+
+    h.append("<p style='color:#777;font-size:12px;margin-top:20px'>Pārbaudītās lapas: "
+             "possessor.gov.lv (izsoles, jaunumi, paziņojumi), "
+             "videscentrs.lvgmc.lv (izsoles, jaunumi).</p></div>")
+    EMAIL_FILE.write_text("\n".join(h), encoding="utf-8")
+    SUBJECT_FILE.write_text(subject, encoding="utf-8")
 
 
 if __name__ == "__main__":
