@@ -6,6 +6,7 @@ Katru pirmdienu (GitHub Actions) pārbauda:
 |---|---|
 | Possessor — izsoles | https://www.possessor.gov.lv/lv/auctions — katrs jauns izsoles objekts |
 | Possessor — jaunumi | https://www.possessor.gov.lv/jaunumi — tikai raksti, kuros minēta izsole / pārdošana / atsavināšana / noma / nekustamais īpašums u.tml. |
+| Possessor — paziņojumi | https://www.possessor.gov.lv/darbibas-jomas/zemesgabali-un-nekustama-ipasuma-objekti/pazinojumi — jauni paziņojumi (privatizācija, atsavināšana, noma) un to dokumenti |
 | LVĢMC Vides centrs — izsoles | https://videscentrs.lvgmc.lv/lapas/izsoles — nekustamā un kustamā manta, gan pārdošana, gan noma (jauni sludinājumi un dokumenti) |
 | LVĢMC Vides centrs — jaunumi | https://videscentrs.lvgmc.lv/jaunumi — tikai ar tiem pašiem atslēgvārdiem |
 

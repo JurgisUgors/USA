@@ -117,6 +117,46 @@ def possessor_news(seen: dict):
     return items
 
 
+NOTICE_HEAD = re.compile(r"privatiz|atsavin|izsol|pārdo|nom[aāu]|iznomā|apstiprināt\w* noteikum", re.I)
+
+
+def possessor_notices():
+    """Sadaļa 'Paziņojumi' (privatizācija, atsavināšana, noma u.c.) — brīvs teksts.
+    Ieraksti = katra jēgpilna rindkopa + katrs dokuments (zem tuvākās rindkopas)."""
+    base = ("https://www.possessor.gov.lv/darbibas-jomas/"
+            "zemesgabali-un-nekustama-ipasuma-objekti/pazinojumi")
+    s = soup_main(get(base))
+    w = s.select_one("section.wysiwyg")
+    if w is None:
+        raise RuntimeError("netika atrasts paziņojumu teksts — iespējams, mainījusies lapas struktūra")
+    for t in w.select("aside, h1"):  # sānu izvēlne "Blakuslapas" un lapas virsraksts
+        t.decompose()
+    items, heading = {}, "Paziņojumi"
+    for el in w.find_all(["p", "li", "h2", "h3", "h4", "h5"]):
+        if el.find(["p", "li"]):  # tikai "lapu" elementi, lai teksts neatkārtotos
+            continue
+        txt = norm(el.get_text(" "))
+        links = [a for a in el.find_all("a", href=True)
+                 if not a["href"].startswith(("mailto:", "tel:", "#"))]
+        # Paziņojuma virsraksts: teikums par privatizāciju / izsoli / nomu u.tml.,
+        # nevis uzskaitījuma punkts ("1) ...") vai paskaidrojošs teksts
+        if (len(txt) >= 40 and not re.match(r"^\d+[).]", txt)
+                and NOTICE_HEAD.search(txt)):
+            heading = txt
+            key = "text:" + hashlib.sha1(txt.encode()).hexdigest()[:16]
+            items[key] = {"title": txt[:400], "url": base}
+        for a in links:
+            url = urljoin(base, a["href"])
+            items.setdefault(url, {
+                "title": f"{heading[:220]} — {norm(a.get_text(' ')) or 'dokuments'}",
+                "group": heading[:220],
+                "url": url,
+            })
+    if not items and "nav paziņojumu" not in norm(w.get_text(" ")).lower():
+        raise RuntimeError("paziņojumu sadaļā netika atrasts neviens ieraksts")
+    return items
+
+
 LVGMC = "https://videscentrs.lvgmc.lv"
 
 
@@ -182,6 +222,7 @@ def lvgmc_news(seen: dict):
 SOURCES = [
     ("Possessor — izsoles", possessor_auctions, False),
     ("Possessor — jaunumi par pārdošanu", possessor_news, True),
+    ("Possessor — paziņojumi (privatizācija, atsavināšana, noma)", possessor_notices, False),
     ("LVĢMC Vides centrs — izsoles", lvgmc_auctions, False),
     ("LVĢMC Vides centrs — jaunumi par pārdošanu", lvgmc_news, True),
 ]

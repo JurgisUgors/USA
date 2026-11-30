@@ -670,6 +670,16 @@
    "first_seen": "2026-11-27",
    "relevant": false,
    "title": "2026-11-27 LVĢMC viesojas skolēni no Valmieras Pārgaujas sākumskolas"
+  },
+  "https://videscentrs.lvgmc.lv/jaunumi/438946886": {
+   "first_seen": "2026-11-30",
+   "relevant": false,
+   "title": "2026-11-27 Ūdenslīmenis upēs pārsvarā pazeminās, sāk veidoties ledus"
+  },
+  "https://videscentrs.lvgmc.lv/jaunumi/439407459": {
+   "first_seen": "2026-11-30",
+   "relevant": false,
+   "title": "2026-11-29 Jaunajā nedēļā sals mazināsies"
   }
  },
  "Possessor — izsoles": {
@@ -746,6 +756,28 @@
    "first_seen": "2026-11-27",
    "relevant": false,
    "title": "23.marts 2026 Valsts degvielas rezerves: Drošības spilvens kritiskai stundai, nevis instruments degvielas cenu regulēšanai"
+  }
+ },
+ "Possessor — paziņojumi (privatizācija, atsavināšana, noma)": {
+  "https://www.possessor.gov.lv/uploads/P11-Zemes-robeu-plns_1.pdf": {
+   "first_seen": "2026-11-30",
+   "title": "Uzsākta valsts nekustamā īpašuma “Pūņu krejotava”, Vecpūņās, Valdgales pagastā, Talsu novadā, kadastra Nr. 88920090254, privatizācija. — Zemes robežu"
+  },
+  "https://www.possessor.gov.lv/uploads/P12-Situcijas-plns.pdf": {
+   "first_seen": "2026-11-30",
+   "title": "Uzsākta valsts nekustamā īpašuma “Pūņu krejotava”, Vecpūņās, Valdgales pagastā, Talsu novadā, kadastra Nr. 88920090254, privatizācija. — situācijas plāni"
+  },
+  "https://www.possessor.gov.lv/uploads/P13-Kadastra-izdruka-par-paumu-2026-zemebves.pdf": {
+   "first_seen": "2026-11-30",
+   "title": "Uzsākta valsts nekustamā īpašuma “Pūņu krejotava”, Vecpūņās, Valdgales pagastā, Talsu novadā, kadastra Nr. 88920090254, privatizācija. — Kadastra izdruka"
+  },
+  "https://www.possessor.gov.lv/uploads/P7-ZG-par-paumu-Pu-krejotava.pdf": {
+   "first_seen": "2026-11-30",
+   "title": "Uzsākta valsts nekustamā īpašuma “Pūņu krejotava”, Vecpūņās, Valdgales pagastā, Talsu novadā, kadastra Nr. 88920090254, privatizācija. — Zemesgrāmatas nodalījuma noraksts"
+  },
+  "text:9a739e578f000278": {
+   "first_seen": "2026-11-30",
+   "title": "Uzsākta valsts nekustamā īpašuma “Pūņu krejotava”, Vecpūņās, Valdgales pagastā, Talsu novadā, kadastra Nr. 88920090254, privatizācija."
   }
  }
 }
