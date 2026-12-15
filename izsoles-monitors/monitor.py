@@ -8,9 +8,12 @@ Avoti (sk. SOURCES zemāk):
   * LVĢMC Vides centrs — sadaļa "Izsoles" https://videscentrs.lvgmc.lv/lapas/izsoles
     (nekustamā un kustamā manta; dati no lapas JSON API)
   * LVĢMC Vides centrs — jaunumi (tikai ar atslēgvārdiem)
+  * Rīgas, Cēsu, Jūrmalas, Tukuma un Ropažu pašvaldības — e-izsoļu portāls
+    izsoles.ta.gov.lv (rīkotājs = pašvaldība, filtrs pēc reģiona) un pašvaldību
+    mājaslapu izsoļu sadaļas (sk. MUNICIPAL_SOURCES)
 
-Katru reizi savāc ierakstus, salīdzina ar state.json un jaunos ieraksta
-new_items.md (GitHub darbplūsma no tā izveido Issue => e-pasta paziņojums).
+Katru reizi savāc ierakstus, salīdzina ar state.json, jaunos ieraksta
+new_items.md un sagatavo e-pastu (email.html, email_subject.txt).
 """
 import hashlib
 import html as htmllib
@@ -44,17 +47,18 @@ NEWS_KEYWORDS = re.compile(
 
 
 # ---------------------------------------------------------------- palīgi
-def get(url: str, retries: int = 3) -> str:
+def get(url: str, retries: int = 4, data: bytes | None = None, headers: dict | None = None,
+        opener=None) -> str:
     last = None
     for i in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA,
-                                                       "Accept-Language": "lv,en;q=0.5"})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            req = urllib.request.Request(url, data=data, headers={
+                "User-Agent": UA, "Accept-Language": "lv,en;q=0.5", **(headers or {})})
+            with (opener or urllib.request.build_opener()).open(req, timeout=60) as r:
                 return r.read().decode("utf-8", errors="replace")
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(5 * (i + 1))
+            time.sleep(10 * (i + 1))
     raise RuntimeError(f"{url}: {last}")
 
 
@@ -159,6 +163,103 @@ def possessor_notices():
     return items
 
 
+# ---------------------------------------------------------------- pašvaldības
+
+TA = "https://izsoles.ta.gov.lv/"
+TA_PUBLISHER_MUNICIPALITY = "001bb9df-e480-4e83-b88f-44f30a3618a8"  # "Pašvaldība"
+
+
+def ta_portal(region: str):
+    """Elektronisko izsoļu vietne (Tiesu administrācija): aktīvās izsoles, kuru
+    rīkotājs ir pašvaldība un īpašums atrodas norādītajā reģionā."""
+    import http.cookiejar
+    from urllib.parse import urlencode
+
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    get(TA, opener=opener)  # sesijas sīkdatne
+    form = urlencode({"publisher_id": TA_PUBLISHER_MUNICIPALITY, "region": region,
+                      "auction_state": "active", "init-search": "on"}).encode()
+    html = get(TA, data=form, opener=opener)
+    items, page = {}, 1
+    while True:
+        s = BeautifulSoup(html, "html.parser")
+        if s.select_one("form.search_form") is None:
+            raise RuntimeError("izsoļu portāla lapa neizskatās kā gaidīts")
+        rows = s.select("table tbody tr")
+        for r in rows:
+            a = r.select_one(".auction-list-address a[href]")
+            if not a:
+                continue
+            cell = lambda c: norm(r.select_one(c).get_text(" ")) if r.select_one(c) else ""
+            desc = strip_html(htmllib.unescape(cell(".auction-info .hidden") or ""))
+            title = (f"{norm(a.get_text(' '))} — {cell('.__type')}, sākumcena "
+                     f"{cell('.__start_price')}, noslēgums {cell('.__end_time')}"
+                     f" ({cell('.__stage')} izsole). {desc[:180]}")
+            items[a["href"]] = {"title": title, "url": a["href"]}
+        pages = [int(x["href"].rstrip("/").rsplit("/", 1)[1])
+                 for x in s.select(".pagination a[href]") if re.search(r"/\d+/?$", x["href"])]
+        page += 1
+        if not rows or page > max(pages, default=1) or page > 30:
+            break
+        html = get(f"{TA}{page}", opener=opener)
+    return items
+
+
+def riga_id(category: int):
+    """Rīgas pašvaldības Īpašuma departaments (id.riga.lv) — sludinājumu API."""
+    body = json.dumps({"per_page": 100, "order_by": "post_date", "order": "DESC",
+                       "directory_id": 32665, "directory_legacy_id": 1, "host_page": 11527,
+                       "categories": [category], "skip_markers": 1}).encode()
+    d = json.loads(get("https://id.riga.lv/wp-json/w2dc/v1/directory/search/listings",
+                       data=body, headers={"Content-Type": "application/json"}))
+    if "listings" not in d:
+        raise RuntimeError("id.riga.lv API atbilde neizskatās kā gaidīts")
+    return {l["permalink"]: {"title": norm(l["title"]), "url": l["permalink"]}
+            for l in d["listings"]}
+
+
+def site_links(url: str, pattern: str):
+    """Pašvaldības mājaslapas izsoļu saraksts: visas saites, kas atbilst `pattern`."""
+    s = soup_main(get(url))
+    items = {}
+    for a in s.find_all("a", href=True):
+        href = urljoin(url, a["href"]).split("#")[0]
+        text = norm(a.get_text(" "))
+        if re.search(pattern, href) and len(text) >= 10:
+            if href not in items or len(text) > len(items[href]["title"]):
+                items[href] = {"title": text, "url": href}
+    if not items:
+        raise RuntimeError(f"{url}: netika atrasts neviens ieraksts — "
+                           "iespējams, mainījusies lapas struktūra")
+    return items
+
+
+MUNICIPAL_SOURCES = [
+    ("Rīga — e-izsoļu portāls", lambda: ta_portal("7")),
+    ("Rīga — Īpašuma departaments: izsludinātās pārdošanas izsoles", lambda: riga_id(136)),
+    ("Rīga — Īpašuma departaments: plānotās pārdošanas izsoles", lambda: riga_id(137)),
+    ("Rīga — Īpašuma departaments: nomas izsoles", lambda: riga_id(135)),
+    ("Cēsu novads — e-izsoļu portāls", lambda: ta_portal("30")),
+    ("Cēsu novads — izsoles (cesis.lv)", lambda: site_links(
+        "https://www.cesis.lv/lv/pasvaldiba/informacija/izsoles/",
+        r"cesis\.lv/lv/pasvaldiba/informacija/izsoles/[^/?#]+/?$")),
+    ("Jūrmala — e-izsoļu portāls", lambda: ta_portal("4")),
+    ("Jūrmala — izsoles (jurmala.lv)", lambda: site_links(
+        "https://www.jurmala.lv/lv/izsoles", r"jurmala\.lv/lv/katalogs/[^/?#]+$")),
+    ("Tukuma novads — e-izsoļu portāls", lambda: ta_portal("108")),
+    ("Tukuma novads — izsoles (tukums.lv)", lambda: site_links(
+        "https://www.tukums.lv/lv/jaunumi?category%5B310%5D=310",
+        r"tukums\.lv/lv/jaunums/[^/?#]+$")),
+    ("Ropažu novads — e-izsoļu portāls", lambda: ta_portal("89")),
+    ("Ropažu novads — izsoles (ropazi.lv)", lambda: site_links(
+        "https://www.ropazi.lv/lv/izsolu-katalogs", r"ropazi\.lv/lv/node/\d+$")),
+    ("Ropažu novads — nodod atsavināšanai (ropazi.lv)", lambda: site_links(
+        "https://www.ropazi.lv/lv/jaunumi?category%5B2808%5D=2808",
+        r"ropazi\.lv/lv/jaunums/[^/?#]+$")),
+]
+
+
 LVGMC = "https://videscentrs.lvgmc.lv"
 
 
@@ -227,7 +328,7 @@ SOURCES = [
     ("Possessor — paziņojumi (privatizācija, atsavināšana, noma)", possessor_notices, False),
     ("LVĢMC Vides centrs — izsoles", lvgmc_auctions, False),
     ("LVĢMC Vides centrs — jaunumi par pārdošanu", lvgmc_news, True),
-]
+] + [(name, fn, False) for name, fn in MUNICIPAL_SOURCES]
 
 
 # ---------------------------------------------------------------- galvenais
@@ -337,7 +438,9 @@ def write_email(sections, errors, current_auctions):
 
     h.append("<p style='color:#777;font-size:12px;margin-top:20px'>Pārbaudītās lapas: "
              "possessor.gov.lv (izsoles, jaunumi, paziņojumi), "
-             "videscentrs.lvgmc.lv (izsoles, jaunumi).</p></div>")
+             "videscentrs.lvgmc.lv (izsoles, jaunumi), izsoles.ta.gov.lv (Rīgas, Cēsu, Jūrmalas, "
+             "Tukuma, Ropažu pašvaldību izsoles), id.riga.lv, cesis.lv, jurmala.lv, tukums.lv, "
+             "ropazi.lv.</p></div>")
     EMAIL_FILE.write_text("\n".join(h), encoding="utf-8")
     SUBJECT_FILE.write_text(subject, encoding="utf-8")
 
