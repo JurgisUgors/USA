@@ -881,6 +881,26 @@
    "first_seen": "2026-12-15",
    "relevant": false,
    "title": "2026-12-15 Sniega kušanas ietekmē upēs gaidāma noteces palielināšanās"
+  },
+  "https://videscentrs.lvgmc.lv/jaunumi/443167069": {
+   "first_seen": "2026-12-23",
+   "relevant": false,
+   "title": "2026-12-16 Atkusnis Latvijā gaidāms vismaz līdz Ziemassvētkiem"
+  },
+  "https://videscentrs.lvgmc.lv/jaunumi/443167070": {
+   "first_seen": "2026-12-23",
+   "relevant": false,
+   "title": "2026-12-16 Decembra sākums bija siltāks un sausāks par normu"
+  },
+  "https://videscentrs.lvgmc.lv/jaunumi/443425907": {
+   "first_seen": "2026-12-23",
+   "relevant": false,
+   "title": "2026-12-18 Upēs paaugstinās ūdenslīmenis, vietām applūst palienes un zemākās vietas"
+  },
+  "https://videscentrs.lvgmc.lv/jaunumi/443717813": {
+   "first_seen": "2026-12-23",
+   "relevant": false,
+   "title": "2026-12-20 Ziemassvētku nedēļa tiks aizvadīta bez sniega"
   }
  },
  "Possessor — izsoles": {
@@ -1222,6 +1242,18 @@
   "https://izsoles.ta.gov.lv/izsole/004981af-aabd-4291-b4ba-c0c1637c5207": {
    "first_seen": "2026-12-15",
    "title": "Nekustamā īpašuma Radio ielā 1, Rīgā, daļas - būves un piesaistītā zemesgabala - nomas tiesību elektroniska izsole — Nekustamie īpašumi, sākumcena € 700.00, noslēgums 11.01.2027 13:00 (Atkārtota izsole). Rīgas valstspilsētas pašvaldības Īpašuma departaments (turpmāk arī - Iznomātājs) elektroniskā izsolē ar augšupejošu soli elektronisko izsoļu vietnē iznomā Rīgas valstspilsētas pašv"
+  },
+  "https://izsoles.ta.gov.lv/izsole/00498bee-84b1-4c11-8d50-f4728df1cb8c": {
+   "first_seen": "2026-12-23",
+   "title": "Salacas iela 28, Rīga — Nekustamie īpašumi, sākumcena € 546 200.00, noslēgums 21.01.2027 13:00 (2. izsole). Rīgas valstspilsētas pašvaldības Īpašuma departaments elektroniskā izsolē ar augšupejošu soli elektronisko izsoļu vietnē kā lietu kopību vienam pircējam pārdod Rīgas valstspilsētas"
+  },
+  "https://izsoles.ta.gov.lv/izsole/004991b6-2ce1-40c5-8a06-a5073c85b80f": {
+   "first_seen": "2026-12-23",
+   "title": "Valērijas Seiles iela 12A,Rīga — Nekustamie īpašumi, sākumcena € 620 900.00, noslēgums 21.01.2027 13:00 (2. izsole). Rīgas valstspilsētas pašvaldības Īpašuma departaments elektroniskā izsolē ar augšupejošu soli elektronisko izsoļu vietnē kā lietu kopību vienam pircējam pārdod Rīgas valstspilsētas"
+  },
+  "https://izsoles.ta.gov.lv/izsole/00499f7a-dfae-4c03-a879-baccc29f6db7": {
+   "first_seen": "2026-12-23",
+   "title": "Neapbūvēta zemesgabala bez adreses, Tīruma ielā, Rīgā, nomas tiesību elektroniska izsole — Nekustamie īpašumi, sākumcena € 3 273.39, noslēgums 21.01.2027 13:00 (1. izsole). Rīgas valstspilsētas pašvaldības (turpmāk - Iznomātājs) Īpašuma departaments elektroniskā izsolē ar augšupejošu soli elektronisko izsoļu vietnē iznomā Rīgas valstspilsētas pašvaldī"
   }
  },
  "Rīga — Īpašuma departaments: izsludinātās pārdošanas izsoles": {
@@ -1232,9 +1264,21 @@
   "https://id.riga.lv/sludinajumi/business-listing/neapbuvetas-zemes-vienibas-urgu-iela-2-riga-kengaraga-apkaime-elektroniska-izsole-ar-augsupejosu-soli/": {
    "first_seen": "2026-12-15",
    "title": "Neapbūvētas zemes vienības Urgu ielā 2, Rīgā (Ķengaraga apkaimē), elektroniskā izsole ar augšupejošu soli"
+  },
+  "https://id.riga.lv/sludinajumi/business-listing/nekustamo-ipasumu-salacas-iela-28-riga-kadastra-nr-0100-072-0041-un-kadastra-nr-0100-572-0153-elektroniska-izsole-ar-augsupejosu-soli-latgales-apkaime/": {
+   "first_seen": "2026-12-23",
+   "title": "Nekustamo īpašumu Salacas ielā 28, Rīgā (kadastra Nr. 0100 072 0041 un kadastra Nr. 0100 572 0153), elektroniskā izsole ar augšupejošu soli (Latgales apkaimē)"
+  },
+  "https://id.riga.lv/sludinajumi/business-listing/nekustamo-ipasumu-valerijas-seiles-iela-12a-riga-kadastra-nr-0100-046-0173-un-kadastra-nr-0100-546-0002-elektroniska-izsole-ar-augsupejosu-soli-latgales-apkaime/": {
+   "first_seen": "2026-12-23",
+   "title": "Nekustamo īpašumu Valērijas Seiles ielā 12A, Rīgā (kadastra Nr. 0100 046 0173 un kadastra Nr. 0100 546 0002), elektroniskā izsole ar augšupejošu soli (Latgales apkaimē)"
   }
  },
  "Rīga — Īpašuma departaments: nomas izsoles": {
+  "https://id.riga.lv/sludinajumi/business-listing/neapbuveta-zemesgabala-bez-adreses-tiruma-iela-riga-kadastra-apzimejums-0100-073-0223-pirma-nomas-tiesibu-elektroniska-izsole/": {
+   "first_seen": "2026-12-23",
+   "title": "Neapbūvēta zemesgabala bez adreses, Tīruma ielā, Rīgā, kadastra apzīmējums 0100 073 0223, pirmā nomas tiesību elektroniskā izsole"
+  },
   "https://id.riga.lv/sludinajumi/business-listing/neapbuvetu-zemesgabalu-zemes-vienibu-dalu-atkartota-nomas-tiesibu-izsole-elektrotransportlidzeklu-uzlades-punktu-buvniecibai-uzturesanai-un-apsaimniekosanai-1-lote-2/": {
    "first_seen": "2026-12-15",
    "title": "Neapbūvētu zemesgabalu – zemes vienību daļu –ATKĀRTOTĀ nomas tiesību izsole elektrotransportlīdzekļu uzlādes punktu būvniecībai, uzturēšanai un apsaimniekošanai (1.lote)"
